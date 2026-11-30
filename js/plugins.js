@@ -723,8 +723,7 @@
     // { src: 'images/cert5.jpg', title: 'Your Next Certificate', meta: 'Issuer Name' },
   ];
 
-  const PAGE_SIZE = 5; // how many cards load at a time
-  let visibleCount = PAGE_SIZE;
+  const PAGE_SIZE = 5; // target number of cards per batch — rounded to whole grid rows, see getCertPageSize()
   let filteredCerts = CERTIFICATES.slice();
 
   const certGrid = document.getElementById('cert-grid');
@@ -732,6 +731,24 @@
   const certCountBadge = document.getElementById('cert-count-badge');
   const certSearch = document.getElementById('cert-search');
   const certLoadMoreBtn = document.getElementById('cert-load-more');
+
+  // The grid is auto-fill, so its column count changes with screen width. Batches are
+  // sized to whole rows so the cards always end on a full row (no lone card on the last
+  // line before "Load More"), the same way it looks on a wide screen.
+  function getCertColumns() {
+    if (!certGrid) return 0;
+    return getComputedStyle(certGrid).gridTemplateColumns
+      .split(' ')
+      .filter((track) => /^[\d.]+px$/.test(track)).length;
+  }
+
+  function getCertPageSize() {
+    const cols = getCertColumns();
+    return cols ? Math.max(1, Math.round(PAGE_SIZE / cols)) * cols : PAGE_SIZE;
+  }
+
+  let visibleCount = getCertPageSize();
+  let lastCertColumns = getCertColumns();
 
   function renderCertGrid() {
     if (!certGrid) return;
@@ -782,17 +799,31 @@
       filteredCerts = CERTIFICATES.filter(c =>
         c.title.toLowerCase().includes(q) || c.meta.toLowerCase().includes(q)
       );
-      visibleCount = PAGE_SIZE;
+      visibleCount = getCertPageSize();
       renderCertGrid();
     });
   }
 
   if (certLoadMoreBtn) {
     certLoadMoreBtn.addEventListener('click', () => {
-      visibleCount += PAGE_SIZE;
+      visibleCount += getCertPageSize();
       renderCertGrid();
     });
   }
+
+  // If the column count changes (rotating a phone, resizing the window), snap the visible
+  // count up to a whole row of the new layout so the last row never ends up partial.
+  let certResizeTimer;
+  window.addEventListener('resize', () => {
+    clearTimeout(certResizeTimer);
+    certResizeTimer = setTimeout(() => {
+      const cols = getCertColumns();
+      if (!cols || cols === lastCertColumns) return;
+      lastCertColumns = cols;
+      visibleCount = Math.ceil(visibleCount / cols) * cols;
+      renderCertGrid();
+    }, 150);
+  });
 
   renderCertGrid();
 
