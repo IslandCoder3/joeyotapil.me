@@ -705,6 +705,7 @@
   // Add as many certificates as you have — just extend this array.
   // src: image path · title: certificate name · meta: issuer / category
   const CERTIFICATES = [
+    { src: 'images/cert15.webp', title: 'Certificate of Appreciation', meta: 'Website Development Team - Top Performer' },
     { src: 'images/cert14.webp', title: 'Certificate of Completion', meta: 'Proweaver Inc.' },
     { src: 'images/cert13.webp', title: 'Certificate of Appreciation', meta: 'Website Development Team - 2nd Top Performer' },
     { src: 'images/cert12.webp', title: 'Certificate of Completion', meta: 'Proweaver Inc.' },
